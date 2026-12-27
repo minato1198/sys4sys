@@ -132,6 +132,28 @@ export async function actionProposalRoutes(
     },
   );
 
+  app.get(
+    "/action-proposals/:id",
+    { preHandler: requireAuth, config: { scopes: ["approvals:read"] } },
+    async (request, reply) => {
+      const { id } = idParamsSchema.parse(request.params);
+      const [row] = await db
+        .select()
+        .from(incidentActionProposals)
+        .where(eq(incidentActionProposals.id, id))
+        .limit(1);
+      if (!row) {
+        return problem(
+          reply,
+          404,
+          "Not Found",
+          `action proposal not found: ${id}`,
+        );
+      }
+      return { proposal: proposalResponse(row) };
+    },
+  );
+
   app.post(
     "/action-proposals/:id/request-approval",
     {

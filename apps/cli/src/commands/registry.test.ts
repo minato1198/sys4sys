@@ -46,6 +46,15 @@ test("registry groups commands", () => {
     ["auth login", "auth logout", "auth status"],
   );
   assert.deepEqual(
+    commandsInGroup("proposals").map((command) => command.name),
+    ["proposals list", "proposals show"],
+  );
+  const showProposal = commandsInGroup("proposals").find(
+    (command) => command.name === "proposals show",
+  );
+  assert.equal(showProposal?.mutating, false);
+  assert.deepEqual(showProposal?.requiredScopes, ["approvals:read"]);
+  assert.deepEqual(
     commandsInGroup("settings").map((command) =>
       command.name.replace("settings ", ""),
     ),

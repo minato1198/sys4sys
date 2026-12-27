@@ -66,6 +66,19 @@ const serviceOpt: CommandOption = {
   description: "サービス ID",
   valueName: "id",
 };
+const incidentOpt: CommandOption = {
+  name: "incident",
+  type: "string",
+  description: "インシデント ID で絞り込む",
+  valueName: "id",
+};
+const proposalStatusOpt: CommandOption = {
+  name: "status",
+  type: "string",
+  description:
+    "ステータスで絞り込む（proposed|pending_approval|approved|executing|succeeded|failed|rejected|expired|superseded）",
+  valueName: "status",
+};
 const statusOpt: CommandOption = {
   name: "status",
   type: "string",
@@ -808,6 +821,37 @@ export const COMMAND_DEFINITIONS: CommandDefinition[] = [
     mutating: true,
     requiresConfirmation: true,
     requiredScopes: ["approvals:decide"],
+  },
+  {
+    name: "proposals list",
+    summary: "AI action proposal 一覧を表示",
+    description: "読み取り専用です。承認・実行は行いません。",
+    phase: "P1",
+    positionals: [],
+    options: [incidentOpt, proposalStatusOpt, limitDefault50],
+    examples: [
+      "sys4sys proposals list --incident <id>",
+      "sys4sys proposals list --status proposed --limit 20 --json",
+    ],
+    mutating: false,
+    requiresConfirmation: false,
+    requiredScopes: ["approvals:read"],
+  },
+  {
+    name: "proposals show",
+    summary: "AI action proposal の詳細を表示",
+    description:
+      "読み取り専用です。snapshot など生データは --json で確認します。",
+    phase: "P1",
+    positionals: [{ name: "id", required: true, description: "提案 ID" }],
+    options: [],
+    examples: [
+      "sys4sys proposals show <id>",
+      "sys4sys proposals show <id> --json",
+    ],
+    mutating: false,
+    requiresConfirmation: false,
+    requiredScopes: ["approvals:read"],
   },
   {
     name: "hosts get",

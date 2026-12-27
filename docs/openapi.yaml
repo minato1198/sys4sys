@@ -975,6 +975,22 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ActionProposalList" }
 
+  /action-proposals/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [approvals]
+      summary: AI 提案の詳細（読み取り権限）
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ActionProposalDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /action-proposals/{id}/request-approval:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -2341,6 +2357,12 @@ components:
           type: array
           items: { $ref: "#/components/schemas/ActionProposal" }
         total: { type: integer }
+
+    ActionProposalDetail:
+      type: object
+      required: [proposal]
+      properties:
+        proposal: { $ref: "#/components/schemas/ActionProposal" }
 
     ActionProposalApprovalResponse:
       type: object

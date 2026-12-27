@@ -1525,6 +1525,103 @@
       ]
     },
     {
+      "name": "proposals list",
+      "summary": "AI action proposal 一覧を表示",
+      "description": "読み取り専用です。承認・実行は行いません。",
+      "phase": "P1",
+      "mutating": false,
+      "requiresConfirmation": false,
+      "requiredScopes": [
+        "approvals:read"
+      ],
+      "positionals": [],
+      "options": {
+        "type": "object",
+        "properties": {
+          "api": {
+            "type": "string",
+            "description": "API のルート URL",
+            "default": "http://127.0.0.1:8787"
+          },
+          "json": {
+            "type": "boolean",
+            "description": "JSON で出力"
+          },
+          "help": {
+            "type": "boolean",
+            "description": "ヘルプを表示"
+          },
+          "version": {
+            "type": "boolean",
+            "description": "バージョンを表示"
+          },
+          "incident": {
+            "type": "string",
+            "description": "インシデント ID で絞り込む"
+          },
+          "status": {
+            "type": "string",
+            "description": "ステータスで絞り込む（proposed|pending_approval|approved|executing|succeeded|failed|rejected|expired|superseded）"
+          },
+          "limit": {
+            "type": "string",
+            "description": "取得件数（1〜200）",
+            "default": "50"
+          }
+        },
+        "additionalProperties": false
+      },
+      "examples": [
+        "sys4sys proposals list --incident <id>",
+        "sys4sys proposals list --status proposed --limit 20 --json"
+      ]
+    },
+    {
+      "name": "proposals show",
+      "summary": "AI action proposal の詳細を表示",
+      "description": "読み取り専用です。snapshot など生データは --json で確認します。",
+      "phase": "P1",
+      "mutating": false,
+      "requiresConfirmation": false,
+      "requiredScopes": [
+        "approvals:read"
+      ],
+      "positionals": [
+        {
+          "name": "id",
+          "required": true,
+          "description": "提案 ID"
+        }
+      ],
+      "options": {
+        "type": "object",
+        "properties": {
+          "api": {
+            "type": "string",
+            "description": "API のルート URL",
+            "default": "http://127.0.0.1:8787"
+          },
+          "json": {
+            "type": "boolean",
+            "description": "JSON で出力"
+          },
+          "help": {
+            "type": "boolean",
+            "description": "ヘルプを表示"
+          },
+          "version": {
+            "type": "boolean",
+            "description": "バージョンを表示"
+          }
+        },
+        "additionalProperties": false
+      },
+      "examples": [
+        "sys4sys proposals show <id>",
+        "sys4sys proposals show <id> --json"
+      ]
+    },
+    {
       "name": "hosts get",
       "summary": "ホスト詳細を表示",
       "phase": "P1",

@@ -373,6 +373,18 @@ sys4sys approvals reject <approval-id> --note "まだ準備未完成" --yes --js
 - `requestedBy` が操作ユーザーと一致する承認の `approve` は 403 です。監視エンジン由来の `requestedBy = null` は system 承認として許可します。
 - 二重決定は 409 です。
 
+## AI action proposals（読み取り専用）
+
+```bash
+sys4sys proposals list --incident <incident-id> --json
+sys4sys proposals list --status proposed --limit 20 --json
+sys4sys proposals show <proposal-id> --json
+```
+
+- `approvals:read` が必要です。
+- 読み取り専用です。承認依頼・承認・却下・実行は行いません。
+- `show` の text 出力は `snapshot` を表示しません。必要な場合は `--json` を使ってください。
+
 ## ホスト管理
 
 ```bash

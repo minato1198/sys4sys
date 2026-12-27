@@ -9,6 +9,7 @@ import * as deployRequestsCmd from "./commands/deploy-requests.js";
 import * as hostsCmd from "./commands/hosts.js";
 import * as incidentsCmd from "./commands/incidents.js";
 import * as portsCmd from "./commands/ports.js";
+import * as proposalsCmd from "./commands/proposals.js";
 import * as reportsCmd from "./commands/reports.js";
 import * as settingsCmd from "./commands/settings.js";
 import {
@@ -480,6 +481,20 @@ export async function main(
     throw new UsageError(
       "approvals のサブコマンドは list / approve / reject です。",
     );
+  }
+
+  if (group === "proposals") {
+    const client = await authedClient(parsed);
+    if (sub === "list") {
+      expectNoExtraPositionals(rest, "proposals list");
+      await proposalsCmd.listProposals(client, options);
+      return 0;
+    }
+    if (sub === "show") {
+      await proposalsCmd.showProposal(client, rest, options);
+      return 0;
+    }
+    throw new UsageError("proposals のサブコマンドは list / show のみです。");
   }
 
   if (group === "ports") {

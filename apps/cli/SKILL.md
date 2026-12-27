@@ -221,6 +221,17 @@ sys4sys approvals reject <approval-id> --note "not yet" --yes --json
 - `requestedBy = null` は system 承認として扱います。
 - 二重決定は 409 です。
 
+### AI action proposals（読み取り専用）
+
+```bash
+sys4sys proposals list --incident <incident-id> --json
+sys4sys proposals list --status proposed --limit 20 --json
+sys4sys proposals show <proposal-id> --json
+```
+
+- `approvals:read` が必要です。
+- 読み取り専用です。承認依頼・承認・却下・実行は行いません。
+
 ### ホスト管理
 
 ```bash

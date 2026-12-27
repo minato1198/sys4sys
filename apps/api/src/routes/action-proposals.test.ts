@@ -160,6 +160,43 @@ describe("action proposal routes", () => {
     expect(selfApprove.statusCode).toBe(403);
   });
 
+  it("gets a single proposal and returns 404 for unknown ids", async () => {
+    const { incidentId, proposalId } = await seedProposal();
+
+    const list = await app.inject({
+      method: "GET",
+      url: `/api/action-proposals?incidentId=${incidentId}`,
+      headers: { cookie },
+    });
+    expect(list.statusCode).toBe(200);
+    const listItem = (list.json() as any).items[0];
+
+    const single = await app.inject({
+      method: "GET",
+      url: `/api/action-proposals/${proposalId}`,
+      headers: { cookie },
+    });
+    expect(single.statusCode).toBe(200);
+    expect((single.json() as any).proposal).toEqual(listItem);
+
+    const missing = await app.inject({
+      method: "GET",
+      url: `/api/action-proposals/${randomUUID()}`,
+      headers: { cookie },
+    });
+    expect(missing.statusCode).toBe(404);
+    expect(missing.json()).toMatchObject({
+      title: "Not Found",
+      status: 404,
+    });
+
+    const unauthenticated = await app.inject({
+      method: "GET",
+      url: `/api/action-proposals/${proposalId}`,
+    });
+    expect(unauthenticated.statusCode).toBe(401);
+  });
+
   it("rejects a disabled stop proposal before creating an approval", async () => {
     const { proposalId } = await seedProposal("stop");
     const request = await app.inject({
