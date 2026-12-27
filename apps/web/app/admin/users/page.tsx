@@ -2,13 +2,11 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "../../components/AppShell";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import {
+  apiErrorMessage,
+  fetchAuthUser,
+  type AuthUser,
+} from "../../../lib/api";
 
 interface ManagedUser extends AuthUser {
   isActive: boolean;
@@ -48,13 +46,7 @@ export default function UsersPage() {
 
   const load = useCallback(async () => {
     try {
-      const meResponse = await fetch("/api/auth/me", { cache: "no-store" });
-      if (meResponse.status === 401) {
-        window.location.href = "/login";
-        return;
-      }
-      if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
-      const current = (await meResponse.json()) as AuthUser;
+      const current = await fetchAuthUser();
       setMe(current);
 
       if (current.role !== "admin") {
@@ -72,7 +64,7 @@ export default function UsersPage() {
       setUsers((await response.json()) as ManagedUser[]);
       setError(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(apiErrorMessage(cause));
     } finally {
       setLoading(false);
     }

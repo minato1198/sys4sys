@@ -20,6 +20,7 @@ import type {
 import { ConfirmDialog } from "./components/ui/ConfirmDialog";
 import { EmptyState } from "./components/ui/EmptyState";
 import { StatusBanner } from "./components/ui/StatusBanner";
+import { apiErrorMessage, fetchAuthUser, type AuthUser } from "../lib/api";
 
 interface PortsResponse {
   scannedAt: string;
@@ -59,13 +60,6 @@ interface HistoryEntry {
   openedAt: string;
   closedAt: string | null;
   releasedBy: string | null;
-}
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
 }
 
 interface OpsIncident {
@@ -158,21 +152,13 @@ export default function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
 
-    void fetch("/api/auth/me", { cache: "no-store" })
-      .then(async (response) => {
-        if (response.status === 401) {
-          window.location.href = "/login";
-          return null;
-        }
-        if (!response.ok) throw new Error(`auth ${response.status}`);
-        return (await response.json()) as AuthUser;
-      })
+    void fetchAuthUser()
       .then((me) => {
-        if (!cancelled && me) setUser(me);
+        if (!cancelled) setUser(me);
       })
       .catch((cause) => {
         if (!cancelled) {
-          setError(cause instanceof Error ? cause.message : String(cause));
+          setError(apiErrorMessage(cause));
         }
       });
 

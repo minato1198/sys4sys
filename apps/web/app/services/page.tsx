@@ -10,13 +10,7 @@ import {
 import Link from "next/link";
 import { AppShell } from "../components/AppShell";
 import { useConfirmDialog } from "../components/ui/useConfirmDialog";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import { fetchAuthUser, type AuthUser } from "../../lib/api";
 
 interface Host {
   id: string;
@@ -318,25 +312,19 @@ export default function ServicesPage() {
 
   const load = useCallback(async () => {
     try {
-      const [meResponse, servicesResponse, hostsResponse] = await Promise.all([
-        fetch("/api/auth/me", { cache: "no-store" }),
+      const [me, servicesResponse, hostsResponse] = await Promise.all([
+        fetchAuthUser(),
         fetch("/api/services", { cache: "no-store" }),
         fetch("/api/hosts", { cache: "no-store" }),
       ]);
-      if (
-        meResponse.status === 401 ||
-        servicesResponse.status === 401 ||
-        hostsResponse.status === 401
-      ) {
+      if (servicesResponse.status === 401 || hostsResponse.status === 401) {
         window.location.href = "/login";
         return;
       }
-      if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
       if (!servicesResponse.ok)
         throw new Error(`services ${servicesResponse.status}`);
       if (!hostsResponse.ok) throw new Error(`hosts ${hostsResponse.status}`);
 
-      const me = (await meResponse.json()) as AuthUser;
       const serviceList = (await servicesResponse.json()) as Service[];
       const hostList = (await hostsResponse.json()) as Host[];
       setUser(me);

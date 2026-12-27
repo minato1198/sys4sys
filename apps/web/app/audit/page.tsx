@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppShell } from "../components/AppShell";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import {
+  ApiError,
+  apiErrorMessage,
+  apiJson,
+  fetchAuthUser,
+  type AuthUser,
+} from "../../lib/api";
 
 interface AuditLog {
   id: string;
@@ -68,40 +68,32 @@ export default function AuditPage() {
     if (actor.trim()) params.set("actor", actor.trim());
     if (from) params.set("from", new Date(from).toISOString());
     if (to) params.set("to", new Date(to).toISOString());
-    const response = await fetch(`/api/audit-logs?${params.toString()}`, {
-      cache: "no-store",
-    });
-    if (response.status === 401) {
-      window.location.href = "/login";
-      return;
+    try {
+      const body = await apiJson<AuditList>(
+        `/api/audit-logs?${params.toString()}`,
+      );
+      setItems(body.items);
+      setTotal(body.total);
+      setError(null);
+    } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) {
+        setError("監査ログの表示には admin 権限が必要です");
+        setItems([]);
+        setTotal(0);
+        return;
+      }
+      throw cause;
     }
-    if (response.status === 403) {
-      setError("監査ログの表示には admin 権限が必要です");
-      setItems([]);
-      setTotal(0);
-      return;
-    }
-    if (!response.ok) throw new Error(`audit logs ${response.status}`);
-    const body = (await response.json()) as AuditList;
-    setItems(body.items);
-    setTotal(body.total);
-    setError(null);
   }, [action, actor, from, target, to]);
 
   useEffect(() => {
     let active = true;
     void (async () => {
       try {
-        const meResponse = await fetch("/api/auth/me", { cache: "no-store" });
-        if (meResponse.status === 401) {
-          window.location.href = "/login";
-          return;
-        }
-        if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
-        if (active) setUser((await meResponse.json()) as AuthUser);
+        const me = await fetchAuthUser();
+        if (active) setUser(me);
       } catch (cause) {
-        if (active)
-          setError(cause instanceof Error ? cause.message : String(cause));
+        if (active) setError(apiErrorMessage(cause));
       } finally {
         if (active) setLoading(false);
       }
@@ -114,7 +106,7 @@ export default function AuditPage() {
   useEffect(() => {
     if (!user) return;
     void load().catch((cause: unknown) => {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(apiErrorMessage(cause));
     });
   }, [user]); // load はフィルタ変更時に「更新」または自動更新で実行する
 

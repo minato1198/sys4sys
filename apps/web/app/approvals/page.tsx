@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "../components/AppShell";
 import { useConfirmDialog } from "../components/ui/useConfirmDialog";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import {
+  apiErrorMessage,
+  apiFetch,
+  apiJson,
+  fetchAuthUser,
+  type AuthUser,
+} from "../../lib/api";
 
 type ApprovalStatus = "pending" | "approved" | "rejected" | "expired";
 
@@ -65,10 +65,6 @@ interface ApprovalView {
 interface ApprovalList {
   items: ApprovalView[];
   total: number;
-}
-
-interface Problem {
-  detail?: string;
 }
 
 const TABS: Array<{ value: ApprovalStatus; label: string }> = [
@@ -137,16 +133,9 @@ export default function ApprovalsPage() {
   const { requestConfirm, dialog: confirmDialog } = useConfirmDialog();
 
   const load = useCallback(async () => {
-    const response = await fetch(
+    const body = await apiJson<ApprovalList>(
       `/api/approvals?status=${encodeURIComponent(status)}&limit=100`,
-      { cache: "no-store" },
     );
-    if (response.status === 401) {
-      window.location.href = "/login";
-      return;
-    }
-    if (!response.ok) throw new Error(`approvals ${response.status}`);
-    const body = (await response.json()) as ApprovalList;
     setItems(body.items);
     setTotal(body.total);
     setSelectedId((current) => {
@@ -161,18 +150,12 @@ export default function ApprovalsPage() {
     let active = true;
     void (async () => {
       try {
-        const meResponse = await fetch("/api/auth/me", { cache: "no-store" });
-        if (meResponse.status === 401) {
-          window.location.href = "/login";
-          return;
-        }
-        if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
-        if (active) setUser((await meResponse.json()) as AuthUser);
+        const me = await fetchAuthUser();
+        if (active) setUser(me);
         await load();
         if (active) setError(null);
       } catch (cause) {
-        if (active)
-          setError(cause instanceof Error ? cause.message : String(cause));
+        if (active) setError(apiErrorMessage(cause));
       } finally {
         if (active) setLoading(false);
       }
@@ -197,7 +180,7 @@ export default function ApprovalsPage() {
     setMessage(null);
     setError(null);
     try {
-      const response = await fetch(
+      await apiFetch(
         `/api/approvals/${encodeURIComponent(approval.id)}/${decision}`,
         {
           method: "POST",
@@ -205,15 +188,6 @@ export default function ApprovalsPage() {
           body: JSON.stringify({ note: note.trim() || undefined }),
         },
       );
-      if (!response.ok) {
-        const problem = (await response
-          .json()
-          .catch(() => null)) as Problem | null;
-        throw new Error(
-          problem?.detail ??
-            `${decision === "approve" ? "承認" : "却下"}に失敗しました (${response.status})`,
-        );
-      }
       setNote("");
       setMessage(
         decision === "approve"
@@ -225,7 +199,7 @@ export default function ApprovalsPage() {
       await load();
       return null;
     } catch (cause) {
-      const text = cause instanceof Error ? cause.message : String(cause);
+      const text = apiErrorMessage(cause);
       setError(text);
       return text;
     } finally {

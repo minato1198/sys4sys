@@ -2,13 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AppShell } from "../components/AppShell";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import { fetchAuthUser, type AuthUser } from "../../lib/api";
 
 interface Host {
   id: string;
@@ -53,19 +47,18 @@ export default function HostsPage() {
 
   const load = useCallback(async () => {
     try {
-      const [meResponse, hostsResponse] = await Promise.all([
-        fetch("/api/auth/me", { cache: "no-store" }),
+      const [me, hostsResponse] = await Promise.all([
+        fetchAuthUser(),
         fetch("/api/hosts", { cache: "no-store" }),
       ]);
 
-      if (meResponse.status === 401 || hostsResponse.status === 401) {
+      if (hostsResponse.status === 401) {
         window.location.href = "/login";
         return;
       }
-      if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
       if (!hostsResponse.ok) throw new Error(`hosts ${hostsResponse.status}`);
 
-      setUser((await meResponse.json()) as AuthUser);
+      setUser(me);
       setHosts((await hostsResponse.json()) as Host[]);
       setError(null);
     } catch (cause) {

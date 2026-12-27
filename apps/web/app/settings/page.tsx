@@ -2,13 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "../components/AppShell";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import { apiErrorMessage, fetchAuthUser, type AuthUser } from "../../lib/api";
 
 interface MailSettingsView {
   configured: boolean;
@@ -207,20 +201,13 @@ export default function SettingsPage() {
     let active = true;
     void (async () => {
       try {
-        const meResponse = await fetch("/api/auth/me", { cache: "no-store" });
-        if (meResponse.status === 401) {
-          window.location.href = "/login";
-          return;
-        }
-        if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
-        const me = (await meResponse.json()) as AuthUser;
+        const me = await fetchAuthUser();
         if (active) setUser(me);
         if (me.role === "admin") {
           await Promise.all([load(), loadAi(), loadRetention()]);
         }
       } catch (cause) {
-        if (active)
-          setError(cause instanceof Error ? cause.message : String(cause));
+        if (active) setError(apiErrorMessage(cause));
       } finally {
         if (active) setLoading(false);
       }

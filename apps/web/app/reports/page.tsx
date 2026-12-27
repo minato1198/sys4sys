@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MarkdownPreview } from "../components/MarkdownPreview";
 import { AppShell } from "../components/AppShell";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import {
+  apiErrorMessage,
+  apiJson,
+  fetchAuthUser,
+  type AuthUser,
+} from "../../lib/api";
 
 type IncidentSeverity = "info" | "warning" | "error" | "critical";
 
@@ -125,15 +124,7 @@ export default function ReportsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadList = useCallback(async () => {
-    const response = await fetch("/api/reports?limit=100", {
-      cache: "no-store",
-    });
-    if (response.status === 401) {
-      window.location.href = "/login";
-      return;
-    }
-    if (!response.ok) throw new Error(`reports ${response.status}`);
-    const body = (await response.json()) as ReportList;
+    const body = await apiJson<ReportList>("/api/reports?limit=100");
     setItems(body.items);
     setTotal(body.total);
     setSelectedId((current) => {
@@ -145,15 +136,9 @@ export default function ReportsPage() {
   }, []);
 
   const loadDetail = useCallback(async (id: string) => {
-    const response = await fetch(`/api/reports/${encodeURIComponent(id)}`, {
-      cache: "no-store",
-    });
-    if (response.status === 401) {
-      window.location.href = "/login";
-      return;
-    }
-    if (!response.ok) throw new Error(`report ${response.status}`);
-    setDetail((await response.json()) as ReportDetail);
+    setDetail(
+      await apiJson<ReportDetail>(`/api/reports/${encodeURIComponent(id)}`),
+    );
   }, []);
 
   useEffect(() => {
@@ -165,18 +150,12 @@ export default function ReportsPage() {
     let active = true;
     void (async () => {
       try {
-        const meResponse = await fetch("/api/auth/me", { cache: "no-store" });
-        if (meResponse.status === 401) {
-          window.location.href = "/login";
-          return;
-        }
-        if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
-        if (active) setUser((await meResponse.json()) as AuthUser);
+        const me = await fetchAuthUser();
+        if (active) setUser(me);
         await loadList();
         if (active) setError(null);
       } catch (cause) {
-        if (active)
-          setError(cause instanceof Error ? cause.message : String(cause));
+        if (active) setError(apiErrorMessage(cause));
       } finally {
         if (active) setLoading(false);
       }
@@ -192,7 +171,7 @@ export default function ReportsPage() {
       return;
     }
     void loadDetail(selectedId).catch((cause: unknown) => {
-      setError(cause instanceof Error ? cause.message : String(cause));
+      setError(apiErrorMessage(cause));
     });
   }, [loadDetail, selectedId]);
 

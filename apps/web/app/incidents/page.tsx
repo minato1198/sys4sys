@@ -4,13 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "../components/AppShell";
 import { useConfirmDialog } from "../components/ui/useConfirmDialog";
-
-interface AuthUser {
-  id: string;
-  email: string;
-  name: string;
-  role: "admin" | "operator" | "viewer";
-}
+import { apiErrorMessage, fetchAuthUser, type AuthUser } from "../../lib/api";
 
 interface HostView {
   id: string;
@@ -323,18 +317,12 @@ export default function IncidentsPage() {
     let active = true;
     void (async () => {
       try {
-        const meResponse = await fetch("/api/auth/me", { cache: "no-store" });
-        if (meResponse.status === 401) {
-          window.location.href = "/login";
-          return;
-        }
-        if (!meResponse.ok) throw new Error(`auth ${meResponse.status}`);
-        if (active) setUser((await meResponse.json()) as AuthUser);
+        const me = await fetchAuthUser();
+        if (active) setUser(me);
         await loadList();
         if (active) setError(null);
       } catch (cause) {
-        if (active)
-          setError(cause instanceof Error ? cause.message : String(cause));
+        if (active) setError(apiErrorMessage(cause));
       } finally {
         if (active) setLoading(false);
       }
