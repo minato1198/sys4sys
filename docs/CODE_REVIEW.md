@@ -4,7 +4,7 @@
 - 対象ブランチ: `main`
 - 対象コミット: `2500b85 docs: add sys4sys logo to README`
 - 主なレビュー対象: AI 提案アクション承認 (`893fe65 feat: add AI action approval proposals`), Windows / NSSM 外部サービス制御 (`85bcc9c`), Web UI, API, CLI / MCP, docs, tests, CI
-- 追記: このレビュー後、優先度 A と B1-B5 / C1、Web の行選択 accessibility を実装済み。React Doctor 由来の fetch layer 共通化、巨大ページ分割、CLI 提案承認拡張は未実施。
+- 追記: このレビュー後、優先度 A と B1-B5 / C1、Web の行選択 accessibility を実装済み。React Doctor advisory CI、Web fetch layer の小規模共通化、CLI proposals の read-only `proposals list` / `proposals show` も実装済み。巨大ページ分割、CLI からの提案承認・request-approval 拡張は未実施。
 
 ## 総合判定
 
@@ -497,7 +497,7 @@ React Doctor は `apps/web` でスコア `43 / 100`、警告 58 件を出した�
 
 ### C4. 静的 lint / React quality gate がない
 
-CI は format, typecheck, unit tests, CLI build, web build, audit, E2E を実行している。ESLint や React Doctor は CI に含まれない。
+CI は format, typecheck, unit tests, CLI build, web build, audit, E2E を実行している。React Doctor は advisory（`--blocking none`）として CI に追加済み。ESLint は CI に含まれない。
 
 推奨:
 

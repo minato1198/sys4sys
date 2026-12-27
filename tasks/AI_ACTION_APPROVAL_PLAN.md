@@ -4,7 +4,7 @@
 - 作成日: 2026-10-30
 - 基準: `main` / `85bcc9c`
 - 対象: `apps/api`, `apps/web`, `apps/cli`, `packages/ai`, `packages/shared`, `docs`
-- ステータス: Phase 1 主要部実装済み（Web report 提案表示と `action-executor.ts` 分離は実装済み、CLI 拡張は未完了）
+- ステータス: Phase 1 主要部実装済み（Web report 提案表示と `action-executor.ts` 分離は実装済み、CLI は read-only の提案確認 `proposals list/show` を実装済み、承認拡張は未完了）
 
 ---
 
@@ -603,6 +603,7 @@ AI 分析セクションの下に「AI 提案」を追加する。
 - `incidents get`: 提案一覧と状態を表示。
 - `approvals list`: `source` / `actionType` / `risk` / `expiresAt` を表示。
 - `approvals approve`: 対象アクションとリスクを表示し、非対話時は `--yes` を必須にする。
+- `proposals list` / `proposals show`: AI action proposal を読み取り専用で一覧・詳細表示する（`approvals:read`）。承認依頼・承認・却下・実行は行わない。
 - 新規コマンドは必須ではない。まず既存コマンドの表示拡張を優先する。
 
 ### 11.2 MCP
