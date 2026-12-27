@@ -55,6 +55,52 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod
 
+  react-doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.14.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Advisory only: findings are reported but do not fail the job.
+      # Keep workflow permissions at contents: read; no telemetry or score API is used.
+      - name: React Doctor (advisory)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            pnpm exec react-doctor apps/web \
+              --scope changed \
+              --base "origin/$BASE_REF" \
+              --blocking none \
+              --no-telemetry \
+              --no-score \
+              --no-supply-chain \
+              --max-duration 120
+          else
+            pnpm exec react-doctor apps/web \
+              --scope full \
+              --blocking none \
+              --no-telemetry \
+              --no-score \
+              --no-supply-chain \
+              --max-duration 120
+          fi
+
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 10

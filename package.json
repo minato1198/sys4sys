@@ -27,10 +27,12 @@
     "demo:build": "pnpm --filter @sys4sys/demo-api build",
     "demo:start": "pnpm --filter @sys4sys/demo-api start",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "react-doctor": "react-doctor apps/web --blocking none --no-telemetry --no-score --no-supply-chain"
   },
   "devDependencies": {
     "prettier": "^3.6.2",
+    "react-doctor": "0.9.23",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
     "yaml": "^2.8.1"
