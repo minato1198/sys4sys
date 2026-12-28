@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 
 const repoRoot = path.resolve(fileURLToPath(import.meta.url), "../..");
+const isDev = process.env.NODE_ENV !== "production";
 
 const securityHeaders = [
   {
@@ -16,7 +17,9 @@ const securityHeaders = [
       "frame-ancestors 'none'",
       "img-src 'self' data:",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline'",
+      isDev
+        ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+        : "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
     ].join("; "),
   },
