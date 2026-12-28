@@ -8,3 +8,7 @@ allowBuilds:
 
 overrides:
   postcss: ^8.5.31
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
+  "hono@<4.13.26": 4.13.26
+  "@hono/node-server@>=2.0.0 <2.1.6": 2.1.6
+  "semver@>=7.0.0 <7.8.6": 7.8.6
